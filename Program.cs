@@ -1,7 +1,8 @@
-﻿using System;
-using System.Linq;
+﻿using MaintenanceTracker;
 using Microsoft.EntityFrameworkCore;
-using MaintenanceTracker;
+using System;
+using System.Linq;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace MaintenanceTracker
 {
@@ -32,6 +33,7 @@ namespace MaintenanceTracker
                 Console.WriteLine("4. Weekly Labor Hours");
                 Console.WriteLine("5. Top Performer");
                 Console.WriteLine("6. Bonus Reports");
+                Console.WriteLine("7. Export to CSV");
                 Console.WriteLine("0. Exit");
                 Console.Write("Select option: ");
 
@@ -48,6 +50,7 @@ namespace MaintenanceTracker
                         case "4": WeeklyLaborHours(db); break;
                         case "5": TopPerformer(db); break;
                         case "6": BonusReports(db); break;
+                        case "7": ExportToCsv(db); break;
                         case "0": return;
                         default: Console.WriteLine("Invalid choice."); break;
                     }
@@ -71,7 +74,9 @@ namespace MaintenanceTracker
             {
             new Technician { Name = "Sarah Johnson", Department = "Electrical" },
             new Technician { Name = "James Lee", Department = "Mechanical" },
-            new Technician { Name = "Maria Hernandez", Department = "HVAC" }
+            new Technician { Name = "Maria Hernandez", Department = "HVAC" },
+            new Technician { Name = "David Kim", Department = "Plumbing" },
+            new Technician { Name = "Emily Davis", Department = "General Maintenance" }
             };
 
             db.Technicians.AddRange(techs);
@@ -140,6 +145,64 @@ namespace MaintenanceTracker
 
             foreach (var t in data)
                 Console.WriteLine($"{t.Name,-18} {t.Orders,6} {t.AvgHours,10:F1} {t.AvgDays,10:F1}");
+
+            
+        }
+
+        static void ExportToCsv(MaintenanceContext db)
+        {
+            // Load technicians + their work orders into memory first
+            var techs = db.Technicians
+                .AsNoTracking()
+                .Include(t => t.WorkOrders)
+                .ToList();
+
+            if (!techs.Any())
+            {
+                Console.WriteLine("No technicians found.");
+                return;
+            }
+
+            var data = techs.Select(t =>
+            {
+                var orders = t.WorkOrders?.Count ?? 0;
+
+                var avgHours = orders > 0
+                    ? t.WorkOrders.Average(w => w.HoursWorked)
+                    : 0;
+
+                var closed = t.WorkOrders
+                    .Where(w => w.CompletionDate != null);
+
+                var avgDays = closed.Any()
+                    ? closed.Average(w => (w.CompletionDate!.Value - w.RequestDate).TotalDays)
+                    : 0;
+
+                return new { t.Name, Orders = orders, AvgHours = avgHours, AvgDays = avgDays };
+            }).ToList();
+
+            foreach (var t in data)
+                Console.WriteLine($"{t.Name,-18} {t.Orders,6} {t.AvgHours,10:F1} {t.AvgDays,10:F1}");
+
+            Console.Write("\nExport to CSV? (y/n): ");
+            if (Console.ReadLine()?.ToLower() == "y")
+            {
+                var desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                var path = Path.Combine(desktop, "TechnicianSummary.csv");
+
+                CsvExporter.Export(
+                    data.Select(t => new
+                    {
+                        t.Name,
+                        t.Orders,
+                        AvgHours = Math.Round(t.AvgHours, 2),
+                        AvgDays = Math.Round(t.AvgDays, 2)
+                    }),
+                    path
+                );
+
+                Console.WriteLine($"CSV saved to Desktop: {path}");
+            }
         }
 
         static void AverageCompletionTime(MaintenanceContext db)
