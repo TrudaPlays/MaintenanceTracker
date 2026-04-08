@@ -8,7 +8,7 @@ namespace MaintenanceTracker
     public class MaintenanceContext : DbContext
     {
         public DbSet<Technician> Technicians => Set<Technician>();
-        public DbSet<WorkOrders> WorkOrders => Set<WorkOrders>();
+        public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
         private readonly string _connStr;
         // Default ctor (app use)
         public MaintenanceContext() : this("Data Source=Maintenance.db") { }
@@ -33,7 +33,7 @@ namespace MaintenanceTracker
             .WithOne(w => w.Technician!)
             .HasForeignKey(w => w.TechnicianId)
             .OnDelete(DeleteBehavior.Cascade);
-            modelBuilder.Entity<WorkOrders>()
+            modelBuilder.Entity<WorkOrder>()
             .Property(w => w.Status)
             .HasDefaultValue("Open");
         }

@@ -6,7 +6,7 @@ using System.Threading.Channels;
 
 namespace MaintenanceTracker
 {
-    public class WorkOrders
+    public class WorkOrder
     {
         public int WorkOrderId { get; set; }
         public int TechnicianId { get; set; }

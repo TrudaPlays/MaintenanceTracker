@@ -13,7 +13,7 @@ namespace MaintenanceTracker
         public string Name { get; set; } = string.Empty;
         [MaxLength(60)]
         public string Department { get; set; } = "General";
-        public List<WorkOrders> WorkOrders { get; set; } = new();
+        public List<WorkOrder> WorkOrders { get; set; } = new();
     }
 
 }
