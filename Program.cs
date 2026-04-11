@@ -75,8 +75,6 @@ namespace MaintenanceTracker
             new Technician { Name = "Sarah Johnson", Department = "Electrical" },
             new Technician { Name = "James Lee", Department = "Mechanical" },
             new Technician { Name = "Maria Hernandez", Department = "HVAC" },
-            new Technician { Name = "David Kim", Department = "Plumbing" },
-            new Technician { Name = "Emily Davis", Department = "General Maintenance" }
             };
 
             db.Technicians.AddRange(techs);
